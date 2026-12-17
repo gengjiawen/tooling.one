@@ -4,6 +4,7 @@ import { useRouter } from "next/router"
 import clsx from "clsx"
 import { useScrollLock } from "../hooks/useScrollLock"
 import { tools } from "~/tools"
+import type { LocalePreference } from "~/i18n"
 import { useI18n } from "~/i18n"
 
 const REPO_LINK = "https://github.com/gengjiawen/tooling.one"
@@ -31,7 +32,7 @@ const footLinks = [
 
 export const Sidebar = () => {
   const router = useRouter()
-  const { locale, setLocale, t } = useI18n()
+  const { localePreference, setLocalePreference, t } = useI18n()
   const [showSidebar, setShowSidebar] = useState(false)
 
   useScrollLock(showSidebar)
@@ -134,35 +135,21 @@ export const Sidebar = () => {
           </ul>
         </div>
         <div className="px-4 pb-4">
-          <div className="text-xs text-zinc-400 mb-2">
+          <label className="block text-xs text-zinc-400 mb-2" htmlFor="language-select">
             {t("sidebar.language")}
-          </div>
-          <div className="flex space-x-2">
-            <button
-              type="button"
-              onClick={() => setLocale("en")}
-              className={clsx(
-                "px-2 py-1 text-xs rounded border",
-                locale === "en"
-                  ? "bg-light-blue text-white border-transparent"
-                  : "bg-white text-zinc-600 hover:bg-zinc-50"
-              )}
-            >
-              English
-            </button>
-            <button
-              type="button"
-              onClick={() => setLocale("zh")}
-              className={clsx(
-                "px-2 py-1 text-xs rounded border",
-                locale === "zh"
-                  ? "bg-light-blue text-white border-transparent"
-                  : "bg-white text-zinc-600 hover:bg-zinc-50"
-              )}
-            >
-              中文
-            </button>
-          </div>
+          </label>
+          <select
+            id="language-select"
+            value={localePreference}
+            onChange={(e) =>
+              setLocalePreference(e.target.value as LocalePreference)
+            }
+            className="w-full px-2 py-1 text-sm rounded-lg border bg-white"
+          >
+            <option value="auto">{t("sidebar.auto")}</option>
+            <option value="en">{t("sidebar.english")}</option>
+            <option value="zh">{t("sidebar.chinese")}</option>
+          </select>
         </div>
       </div>
     </div>

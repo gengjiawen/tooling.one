@@ -44,6 +44,9 @@ const en = {
   "common.error": "Error",
 
   "sidebar.language": "Language",
+  "sidebar.auto": "Auto",
+  "sidebar.english": "English",
+  "sidebar.chinese": "中文",
 
   "home.description":
     "tooling.one is a collection of useful tools for developers, it works locally mostly, no data will be uploaded to any server unless otherwise noted.",
@@ -139,6 +142,9 @@ const zh: Record<TranslationKey, string> = {
   "common.error": "错误",
 
   "sidebar.language": "语言",
+  "sidebar.auto": "自动",
+  "sidebar.english": "英文",
+  "sidebar.chinese": "中文",
 
   "home.description":
     "tooling.one 是一个面向开发者的实用工具集合，大部分功能都在本地运行，除非另有说明，否则不会将任何数据上传到服务器。",
@@ -198,9 +204,12 @@ const zh: Record<TranslationKey, string> = {
 
 const messages: Record<Locale, Record<TranslationKey, string>> = { en, zh }
 
+export type LocalePreference = Locale | "auto"
+
 type I18nContextValue = {
   locale: Locale
-  setLocale: (locale: Locale) => void
+  localePreference: LocalePreference
+  setLocalePreference: (preference: LocalePreference) => void
   t: (
     key: TranslationKey,
     vars?: Record<string, string | number>
@@ -209,28 +218,45 @@ type I18nContextValue = {
 
 const I18nContext = createContext<I18nContextValue | null>(null)
 
+const detectBrowserLocale = (): Locale =>
+  navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en"
+
 export const I18nProvider: React.FC<{ children?: React.ReactNode }> = ({
   children,
 }) => {
-  const [locale, setLocaleState] = useState<Locale>("en")
+  const [localePreference, setLocalePreferenceState] =
+    useState<LocalePreference>("auto")
+  const [browserLocale, setBrowserLocale] = useState<Locale>("en")
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved === "en" || saved === "zh") {
-      setLocaleState(saved)
-    } else if (navigator.language.toLowerCase().startsWith("zh")) {
-      setLocaleState("zh")
+    if (saved === "auto" || saved === "en" || saved === "zh") {
+      setLocalePreferenceState(saved)
+    }
+
+    const updateBrowserLocale = () => {
+      setBrowserLocale(detectBrowserLocale())
+    }
+    updateBrowserLocale()
+    window.addEventListener("languagechange", updateBrowserLocale)
+    return () => {
+      window.removeEventListener("languagechange", updateBrowserLocale)
     }
   }, [])
+
+  const locale = localePreference === "auto" ? browserLocale : localePreference
 
   useEffect(() => {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : "en"
   }, [locale])
 
-  const setLocale = useCallback((nextLocale: Locale) => {
-    setLocaleState(nextLocale)
-    localStorage.setItem(STORAGE_KEY, nextLocale)
-  }, [])
+  const setLocalePreference = useCallback(
+    (nextPreference: LocalePreference) => {
+      setLocalePreferenceState(nextPreference)
+      localStorage.setItem(STORAGE_KEY, nextPreference)
+    },
+    []
+  )
 
   const t = useCallback(
     (key: TranslationKey, vars?: Record<string, string | number>) => {
@@ -246,8 +272,8 @@ export const I18nProvider: React.FC<{ children?: React.ReactNode }> = ({
   )
 
   const value = useMemo(
-    () => ({ locale, setLocale, t }),
-    [locale, setLocale, t]
+    () => ({ locale, localePreference, setLocalePreference, t }),
+    [locale, localePreference, setLocalePreference, t]
   )
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
