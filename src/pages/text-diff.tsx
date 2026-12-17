@@ -39,10 +39,34 @@ const getMonacoFileUrl = (language: string, filename: string) => {
   return undefined
 }
 
+type DiffSide = "original" | "modified"
+
+const isJsonFile = (file: File, content: string) => {
+  const name = file.name.toLowerCase()
+  return (
+    name.endsWith(".json") ||
+    file.type === "application/json" ||
+    file.type.endsWith("+json") ||
+    /^\s*[\[{]/.test(content)
+  )
+}
+
+const formatJson = (content: string) => {
+  try {
+    return JSON.stringify(JSON.parse(content), null, 2)
+  } catch {
+    return content
+  }
+}
+
+const hasFiles = (event: DragEvent) =>
+  Array.from(event.dataTransfer?.types ?? []).includes("Files")
+
 export default function TextDiffPage() {
   const editorContainer = useRef<HTMLDivElement | null>(null)
   const [language, setLanguage] = useState("text")
   const [inlineView, setInlineView] = useState(false)
+  const [dragSide, setDragSide] = useState<DiffSide | null>(null)
 
   const [diffEditor, setDiffEditor] =
     useState<MonacoEditor.IStandaloneDiffEditor | null>(null)
@@ -50,7 +74,7 @@ export default function TextDiffPage() {
   const createModel = (
     value: string,
     language: string,
-    type: "original" | "modified"
+    type: DiffSide
   ) => {
     const monaco = getMonaco()
     return monaco.editor.createModel(
@@ -86,13 +110,67 @@ export default function TextDiffPage() {
     })
 
     setDiffEditor(editor)
+
+    const cleanups = (["original", "modified"] as const).map((side) => {
+      const sideEditor =
+        side === "original"
+          ? editor.getOriginalEditor()
+          : editor.getModifiedEditor()
+      const node = sideEditor.getDomNode()
+      if (!node) return () => {}
+
+      const onDragOver = (event: DragEvent) => {
+        if (!hasFiles(event)) return
+        event.preventDefault()
+        event.stopPropagation()
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
+        setDragSide(side)
+      }
+      const onDragLeave = (event: DragEvent) => {
+        if (!node.contains(event.relatedTarget as Node | null)) {
+          setDragSide((current) => (current === side ? null : current))
+        }
+      }
+      const onDrop = async (event: DragEvent) => {
+        if (!hasFiles(event)) return
+        event.preventDefault()
+        event.stopPropagation()
+        setDragSide(null)
+        const file = event.dataTransfer?.files?.[0]
+        if (!file) return
+        const raw = await file.text()
+        const value = isJsonFile(file, raw) ? formatJson(raw) : raw
+        const model = editor.getModel()
+        if (!model) return
+        const target = side === "original" ? model.original : model.modified
+        target.setValue(value)
+      }
+
+      node.addEventListener("dragover", onDragOver, true)
+      node.addEventListener("dragleave", onDragLeave, true)
+      node.addEventListener("drop", onDrop, true)
+
+      return () => {
+        node.removeEventListener("dragover", onDragOver, true)
+        node.removeEventListener("dragleave", onDragLeave, true)
+        node.removeEventListener("drop", onDrop, true)
+      }
+    })
+
+    return () => {
+      cleanups.forEach((cleanup) => cleanup())
+      editor.dispose()
+    }
   }
 
   useEffect(() => {
-    initEditor()
+    let cleanup: (() => void) | undefined
+    initEditor().then((dispose) => {
+      cleanup = dispose
+    })
 
     return () => {
-      if (diffEditor) diffEditor.dispose()
+      cleanup?.()
     }
   }, [])
 
@@ -155,8 +233,21 @@ export default function TextDiffPage() {
             />
             <span>Inline View</span>
           </label>
+          <span className="text-sm text-gray-500">
+            Drop a file on either panel to load it. JSON files are formatted
+            automatically.
+          </span>
         </header>
-        <div ref={editorContainer} className="h-full"></div>
+        <div className="relative h-full">
+          <div ref={editorContainer} className="h-full"></div>
+          {dragSide && (
+            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-blue-500/10">
+              <div className="rounded-lg border-2 border-dashed border-blue-500 bg-white px-6 py-4 text-blue-600 shadow">
+                Drop file to replace the {dragSide} panel
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </Layout>
   )
