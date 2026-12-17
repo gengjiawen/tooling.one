@@ -59,6 +59,9 @@ const en = {
   "base64Image.tooLarge":
     "Too large, only showing the first 500 characters:",
 
+  "jsonFormat.dropHint": "Paste JSON or drop a .json file here",
+  "jsonFormat.dropOverlay": "Drop JSON file to load as input",
+
   "hash.input": "Input",
   "hash.result": "Result",
 
@@ -154,6 +157,9 @@ const zh: Record<TranslationKey, string> = {
   "home.sponsorLogoAlt": "GitHub 赞助 Logo",
 
   "base64Image.tooLarge": "内容过大，仅显示前 500 个字符：",
+
+  "jsonFormat.dropHint": "粘贴 JSON，或将 .json 文件拖到此处",
+  "jsonFormat.dropOverlay": "拖放 JSON 文件以载入输入",
 
   "hash.input": "输入",
   "hash.result": "结果",
