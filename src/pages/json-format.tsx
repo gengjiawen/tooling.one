@@ -10,6 +10,55 @@ import { useI18n } from "../i18n"
 const hasFiles = (event: React.DragEvent) =>
   Array.from(event.dataTransfer?.types ?? []).includes("Files")
 
+const JSON_TOKEN_RE =
+  /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g
+
+const highlightJson = (text: string): React.ReactNode[] => {
+  const nodes: React.ReactNode[] = []
+  let lastIndex = 0
+  let match: RegExpExecArray | null
+  let key = 0
+
+  JSON_TOKEN_RE.lastIndex = 0
+  while ((match = JSON_TOKEN_RE.exec(text))) {
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index))
+    }
+    const [full, str, colon, literal] = match
+    if (str !== undefined) {
+      nodes.push(
+        <span
+          key={key++}
+          className={colon ? "text-purple-700" : "text-green-700"}
+        >
+          {str}
+        </span>
+      )
+      if (colon) nodes.push(colon)
+    } else if (literal !== undefined) {
+      nodes.push(
+        <span key={key++} className="text-orange-600">
+          {literal}
+        </span>
+      )
+    } else {
+      nodes.push(
+        <span key={key++} className="text-blue-700">
+          {full}
+        </span>
+      )
+    }
+    lastIndex = match.index + full.length
+  }
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex))
+  }
+  return nodes
+}
+
+const outputClassName =
+  "h-[calc(100vh-13rem)] min-h-[360px] w-full overflow-auto rounded-lg border p-2 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words"
+
 export default function JsonFormatPage() {
   const { t } = useI18n()
   const [input, setInput] = React.useState("")
@@ -69,7 +118,7 @@ export default function JsonFormatPage() {
               {t("jsonFormat.dropHint")}
             </div>
             <textarea
-              className="h-full input w-full"
+              className="h-[calc(100vh-13rem)] min-h-[360px] w-full input font-mono text-sm"
               value={input}
               rows={10}
               onChange={(e) => setInput(e.target.value)}
@@ -77,14 +126,20 @@ export default function JsonFormatPage() {
           </Column>
           <Column
             title={t("common.output")}
-            renderRight={() => <CopyButton getValue={() => output} />}
+            renderRight={() => (
+              <CopyButton getValue={() => (error ? "" : output)} />
+            )}
           >
-            <textarea
-              className={clsx(`h-full input w-full`, error && `text-red-500`)}
-              value={error || output}
-              rows={10}
-              disabled
-            ></textarea>
+            <pre
+              className={clsx(
+                outputClassName,
+                error ? "text-red-500" : "bg-white"
+              )}
+            >
+              <code>
+                {error ? error : input ? highlightJson(output) : null}
+              </code>
+            </pre>
           </Column>
         </TwoColumns>
         {dragging && (
