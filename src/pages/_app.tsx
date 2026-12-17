@@ -3,6 +3,7 @@ import type { AppProps } from "next/app"
 import "../css/tailwind.css"
 
 import Script from "next/script"
+import { I18nProvider } from "../i18n"
 
 function MyApp({ Component, pageProps }: AppProps) {
   const [enableAnalytics, setEnableAnalytics] = useState(false)
@@ -17,7 +18,7 @@ function MyApp({ Component, pageProps }: AppProps) {
   }, [])
 
   return (
-    <>
+    <I18nProvider>
       <Component {...pageProps} />
       {enableAnalytics && (
         <Script
@@ -26,7 +27,7 @@ function MyApp({ Component, pageProps }: AppProps) {
           src="https://umami.egoist.sh/mami.js"
         />
       )}
-    </>
+    </I18nProvider>
   )
 }
 

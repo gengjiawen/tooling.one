@@ -1,46 +1,48 @@
-export const tools = [
+import type { TranslationKey } from "./i18n"
+
+export const tools: { nameKey: TranslationKey; link: string }[] = [
   {
-    name: "HTTP Request Tester",
+    nameKey: "tool.httpbin",
     link: "/httpbin",
   },
   {
-    name: "Base64 Encode/Decode",
+    nameKey: "tool.base64",
     link: "/base64",
   },
   {
-    name: "JWT Debugger",
+    nameKey: "tool.jwt",
     link: "/jwt",
   },
   {
-    name: "URL Encode/Decode",
+    nameKey: "tool.urlEncode",
     link: "/url-encode",
   },
   {
-    name: "JSON Format",
+    nameKey: "tool.jsonFormat",
     link: "/json-format",
   },
   {
-    name: "QR Code Generator",
+    nameKey: "tool.qrcode",
     link: "/qrcode-generator",
   },
   {
-    name: "HTML to Markdown",
+    nameKey: "tool.htmlToMarkdown",
     link: "/html-to-markdown",
   },
   {
-    name: "Hash (MD5, SHA256, etc)",
+    nameKey: "tool.hash",
     link: "/hash",
   },
   {
-    name: "Text Case",
+    nameKey: "tool.textCase",
     link: "/text-case",
   },
   {
-    name: "Image to Base64",
+    nameKey: "tool.base64Image",
     link: "/base64-image",
   },
   {
-    name: "Text Difference",
+    nameKey: "tool.textDiff",
     link: "/text-diff",
   },
 ]

@@ -4,8 +4,10 @@ import { Layout } from "../components/Layout"
 import { ErrorMessage } from "../components/ErrorMessage"
 import { Button, CopyButton } from "../components/Button"
 import { Column, TwoColumns } from "../components/TwoColumns"
+import { useI18n } from "../i18n"
 
 export default function Base64Page() {
+  const { t } = useI18n()
   const [encoded, setEncoded] = React.useState("")
   const [decoded, setDecoded] = React.useState("")
   const [encodingError, setEncodingError] = React.useState("")
@@ -46,7 +48,7 @@ export default function Base64Page() {
     <Layout>
       <TwoColumns>
         <Column
-          title="Text"
+          title={t("common.text")}
           renderRight={() => <CopyButton getValue={() => decoded} />}
         >
           <ErrorMessage className="mb-2" message={encodingError} />
@@ -59,7 +61,7 @@ export default function Base64Page() {
           ></textarea>
         </Column>
         <Column
-          title="Encoded"
+          title={t("common.encoded")}
           renderRight={() => <CopyButton getValue={() => encoded} />}
         >
           <ErrorMessage className="mb-2" message={decodingError} />

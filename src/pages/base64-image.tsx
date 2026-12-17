@@ -3,8 +3,10 @@ import { CopyButton } from "../components/Button"
 import { CodeBlock } from "../components/CodeBlock"
 import { Layout } from "../components/Layout"
 import { Column, TwoColumns } from "../components/TwoColumns"
+import { useI18n } from "../i18n"
 
 export default function Base64ImagePage() {
+  const { t } = useI18n()
   const [result, setResult] = useState("")
 
   const handleChange = (e: any) => {
@@ -22,7 +24,7 @@ export default function Base64ImagePage() {
   return (
     <Layout>
       <TwoColumns>
-        <Column title="Image">
+        <Column title={t("common.image")}>
           <input type="file" accept="image/*" onChange={handleChange} />
           {result && (
             <div className="mt-5">
@@ -31,14 +33,14 @@ export default function Base64ImagePage() {
           )}
         </Column>
         <Column
-          title="Result"
+          title={t("common.result")}
           renderRight={() => <CopyButton getValue={() => result} />}
         >
           {result && (
             <div>
               {result.length > 500 && (
                 <div className="mb-1 text-zinc-400">
-                  Too large, only showing the first 500 characters:
+                  {t("base64Image.tooLarge")}
                 </div>
               )}
               <CodeBlock

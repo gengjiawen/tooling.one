@@ -3,6 +3,7 @@ import { decode } from "jws"
 import { Layout } from "../components/Layout"
 import { Column, TwoColumns } from "~/components/TwoColumns"
 import { Textarea } from "~/components/Textarea"
+import { useI18n } from "~/i18n"
 
 const stringify = (data: any) => JSON.stringify(data, null, 2)
 
@@ -19,6 +20,7 @@ function strToJson(str: string, pretty = false) {
 }
 
 export default function JwtPage() {
+  const { t } = useI18n()
   const [input, setInput] = useState("")
   const [header, setHeader] = useState("{}")
   const [payload, setPayload] = useState("{}")
@@ -45,7 +47,7 @@ export default function JwtPage() {
       clearError()
       if (!input) return
       const decoded = decode(input)
-      if (!decoded) throw new Error(`Invalid token`)
+      if (!decoded) throw new Error(t("jwt.invalidToken"))
 
       setPayload(
         typeof decoded.payload === "string"
@@ -104,7 +106,7 @@ export default function JwtPage() {
             ></Textarea>
           </div>
         </Column>
-        <Column title="Decoded">
+        <Column title={t("jwt.decoded")}>
           {encodeError && (
             <div className="px-5 py-3 text-white bg-red-500 rounded-lg mb-3">
               {encodeError}
@@ -112,7 +114,7 @@ export default function JwtPage() {
           )}
           <div className="space-y-5">
             <div>
-              <div className="mb-2">Header:</div>
+              <div className="mb-2">{t("jwt.header")}</div>
               <Textarea
                 fullWidth
                 rows={5}
@@ -121,7 +123,7 @@ export default function JwtPage() {
               ></Textarea>
             </div>
             <div>
-              <div className="mb-2">Payload:</div>
+              <div className="mb-2">{t("jwt.payload")}</div>
               <Textarea
                 fullWidth
                 rows={5}
@@ -130,7 +132,7 @@ export default function JwtPage() {
               ></Textarea>
             </div>
             <div>
-              <div className="mb-2">Signature:</div>
+              <div className="mb-2">{t("jwt.signature")}</div>
               <Textarea
                 fullWidth
                 rows={5}

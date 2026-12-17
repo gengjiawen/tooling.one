@@ -1,20 +1,17 @@
 import Link from "next/link"
 import { Layout } from "../components/Layout"
 import { tools } from "~/tools"
+import { useI18n } from "~/i18n"
 
 export default function HomePage() {
+  const { t } = useI18n()
   return (
     <Layout>
       <div className="p-5 max-w-(--breakpoint-lg)">
         <div className="bg-cyan-100 text-cyan-700 font-bold p-5 rounded-lg space-y-3">
-          <p>
-            tooling.one is a collection of useful tools for developers, it works
-            locally mostly, no data will be uploaded to any server unless
-            otherwise noted.
-          </p>
+          <p>{t("home.description")}</p>
           <p className="">
-            I'm keeping adding new tools to this website, you can also suggest
-            ideas on{" "}
+            {t("home.suggestPrefix")}
             <a
               href="https://github.com/gengjiawen/tooling.one/issues"
               className="underline"
@@ -23,7 +20,7 @@ export default function HomePage() {
             >
               GitHub
             </a>
-            .
+            {t("home.suggestSuffix")}
           </p>
         </div>
       </div>
@@ -32,10 +29,10 @@ export default function HomePage() {
           return (
             <Link
               href={tool.link}
-              key={tool.name}
+              key={tool.nameKey}
               className="border rounded-lg p-5 font-bold hover:bg-zinc-100"
             >
-              {tool.name}
+              {t(tool.nameKey)}
             </Link>
           )
         })}
@@ -48,11 +45,11 @@ export default function HomePage() {
           className="border-2 border-pink-400 text-pink-500 font-bold flex items-center justify-center p-5 rounded-lg text-xl space-x-2 hover:bg-pink-50"
         >
           <img
-            alt="github sponsors logo"
+            alt={t("home.sponsorLogoAlt")}
             src="/github-sponsors-logo.svg"
             className="w-10 h-10"
           />
-          <span>Sponsor this project on GitHub.</span>
+          <span>{t("home.sponsor")}</span>
         </a>
       </div>
     </Layout>

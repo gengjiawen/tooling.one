@@ -1,6 +1,7 @@
 import clsx from "clsx"
 import React from "react"
 import { copyTextToClipboard } from "../utils/copy"
+import { useI18n } from "../i18n"
 
 export const Button: React.FC<
   React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -23,6 +24,7 @@ export const Button: React.FC<
 export const CopyButton: React.FC<{ getValue: () => string }> = ({
   getValue,
 }) => {
+  const { t } = useI18n()
   const [copied, setCopied] = React.useState(false)
   return (
     <Button
@@ -50,7 +52,9 @@ export const CopyButton: React.FC<{ getValue: () => string }> = ({
           d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
         />
       </svg>
-      <span className={clsx(`ml-1`)}>{copied ? "Copied!" : "Copy"}</span>
+      <span className={clsx(`ml-1`)}>
+        {copied ? t("common.copied") : t("common.copy")}
+      </span>
     </Button>
   )
 }

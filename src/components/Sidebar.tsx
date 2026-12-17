@@ -4,6 +4,8 @@ import { useRouter } from "next/router"
 import clsx from "clsx"
 import { useScrollLock } from "../hooks/useScrollLock"
 import { tools } from "~/tools"
+import type { LocalePreference } from "~/i18n"
+import { useI18n } from "~/i18n"
 
 const REPO_LINK = "https://github.com/gengjiawen/tooling.one"
 const APP_VERSION = process.env.COMMIT_SHA
@@ -30,6 +32,7 @@ const footLinks = [
 
 export const Sidebar = () => {
   const router = useRouter()
+  const { localePreference, setLocalePreference, t } = useI18n()
   const [showSidebar, setShowSidebar] = useState(false)
 
   useScrollLock(showSidebar)
@@ -107,7 +110,7 @@ export const Sidebar = () => {
                   isActive && `bg-light-blue text-white`
                 )}
               >
-                {tool.name}
+                {t(tool.nameKey)}
               </Link>
             )
           })}
@@ -130,6 +133,23 @@ export const Sidebar = () => {
               )
             })}
           </ul>
+        </div>
+        <div className="px-4 pb-4">
+          <label className="block text-xs text-zinc-400 mb-2" htmlFor="language-select">
+            {t("sidebar.language")}
+          </label>
+          <select
+            id="language-select"
+            value={localePreference}
+            onChange={(e) =>
+              setLocalePreference(e.target.value as LocalePreference)
+            }
+            className="w-full px-2 py-1 text-sm rounded-lg border bg-white"
+          >
+            <option value="auto">{t("sidebar.auto")}</option>
+            <option value="en">{t("sidebar.english")}</option>
+            <option value="zh">{t("sidebar.chinese")}</option>
+          </select>
         </div>
       </div>
     </div>
