@@ -2,7 +2,6 @@ import React from "react"
 import prettier from "prettier"
 import parserBabel from "prettier/parser-babel"
 import { Layout } from "../components/Layout"
-import clsx from "clsx"
 import { CopyButton } from "../components/Button"
 import { Column, TwoColumns } from "../components/TwoColumns"
 import { useI18n } from "../i18n"
@@ -56,8 +55,25 @@ const highlightJson = (text: string): React.ReactNode[] => {
   return nodes
 }
 
-const outputClassName =
-  "h-[calc(100vh-13rem)] min-h-[360px] w-full overflow-auto rounded-lg border p-2 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words"
+const JsonLines: React.FC<{ value: string }> = ({ value }) => {
+  const lines = value.replace(/\r?\n$/, "").split("\n")
+  return (
+    <pre className="w-full overflow-hidden rounded-lg border bg-white font-mono text-sm leading-relaxed">
+      <code className="block">
+        {lines.map((line, index) => (
+          <div key={index} className="flex">
+            <span className="w-12 shrink-0 select-none border-r bg-gray-50 px-2 text-right text-gray-400">
+              {index + 1}
+            </span>
+            <span className="min-w-0 flex-1 whitespace-pre-wrap break-words px-3">
+              {line ? highlightJson(line) : "\u00a0"}
+            </span>
+          </div>
+        ))}
+      </code>
+    </pre>
+  )
+}
 
 export default function JsonFormatPage() {
   const { t } = useI18n()
@@ -130,16 +146,15 @@ export default function JsonFormatPage() {
               <CopyButton getValue={() => (error ? "" : output)} />
             )}
           >
-            <pre
-              className={clsx(
-                outputClassName,
-                error ? "text-red-500" : "bg-white"
-              )}
-            >
-              <code>
-                {error ? error : input ? highlightJson(output) : null}
-              </code>
-            </pre>
+            <div className="min-h-[360px]">
+              {error ? (
+                <pre className="whitespace-pre-wrap break-words rounded-lg border p-3 font-mono text-sm text-red-500">
+                  {error}
+                </pre>
+              ) : output ? (
+                <JsonLines value={output} />
+              ) : null}
+            </div>
           </Column>
         </TwoColumns>
         {dragging && (
