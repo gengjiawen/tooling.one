@@ -40,14 +40,6 @@ export const tools = [
     link: "/base64-image",
   },
   {
-    name: "JSON to TypeScript",
-    link: "/json-to-typescript",
-  },
-  {
-    name: "JSON to Rust",
-    link: "/json-to-rust",
-  },
-  {
     name: "Text Difference",
     link: "/text-diff",
   },

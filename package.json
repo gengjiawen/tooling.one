@@ -19,7 +19,6 @@
     "clsx": "^1.1.1",
     "crypto-js": "^4.1.1",
     "formik": "^2.2.9",
-    "json_typegen_wasm": "^0.7.0",
     "jsonwebtoken": "^8.5.1",
     "jws": "^4.0.0",
     "mitt": "^3.0.0",
