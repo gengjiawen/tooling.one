@@ -2,21 +2,27 @@ import React, { useState, useCallback, useRef, useEffect } from "react"
 import { Layout } from "../components/Layout"
 import { Button, CopyButton } from "../components/Button"
 import { CodeBlock } from "../components/CodeBlock"
+import type { TranslationKey } from "../i18n"
+import { useI18n } from "../i18n"
 
-const ENDPOINTS = [
-  { method: "GET", path: "/api/httpbin/get", desc: "Echo GET request" },
-  { method: "POST", path: "/api/httpbin/post", desc: "Echo POST request" },
-  { method: "PUT", path: "/api/httpbin/put", desc: "Echo PUT request" },
-  { method: "PATCH", path: "/api/httpbin/patch", desc: "Echo PATCH request" },
-  { method: "DELETE", path: "/api/httpbin/delete", desc: "Echo DELETE request" },
-  { method: "GET", path: "/api/httpbin/headers", desc: "Return request headers" },
-  { method: "GET", path: "/api/httpbin/ip", desc: "Return client IP" },
-  { method: "GET", path: "/api/httpbin/json", desc: "Return sample JSON" },
-  { method: "GET", path: "/api/httpbin/cookies", desc: "Show cookies" },
-  { method: "GET", path: "/api/httpbin/status/418", desc: "Return status code" },
-  { method: "GET", path: "/api/httpbin/delay/2", desc: "Delayed response (2s)" },
-  { method: "GET", path: "/api/httpbin/redirect/3", desc: "Redirect chain" },
-  { method: "ANY", path: "/api/httpbin/anything", desc: "Echo anything" },
+const ENDPOINTS: {
+  method: string
+  path: string
+  descKey: TranslationKey
+}[] = [
+  { method: "GET", path: "/api/httpbin/get", descKey: "httpbin.endpoint.echoGet" },
+  { method: "POST", path: "/api/httpbin/post", descKey: "httpbin.endpoint.echoPost" },
+  { method: "PUT", path: "/api/httpbin/put", descKey: "httpbin.endpoint.echoPut" },
+  { method: "PATCH", path: "/api/httpbin/patch", descKey: "httpbin.endpoint.echoPatch" },
+  { method: "DELETE", path: "/api/httpbin/delete", descKey: "httpbin.endpoint.echoDelete" },
+  { method: "GET", path: "/api/httpbin/headers", descKey: "httpbin.endpoint.headers" },
+  { method: "GET", path: "/api/httpbin/ip", descKey: "httpbin.endpoint.ip" },
+  { method: "GET", path: "/api/httpbin/json", descKey: "httpbin.endpoint.json" },
+  { method: "GET", path: "/api/httpbin/cookies", descKey: "httpbin.endpoint.cookies" },
+  { method: "GET", path: "/api/httpbin/status/418", descKey: "httpbin.endpoint.status" },
+  { method: "GET", path: "/api/httpbin/delay/2", descKey: "httpbin.endpoint.delay" },
+  { method: "GET", path: "/api/httpbin/redirect/3", descKey: "httpbin.endpoint.redirect" },
+  { method: "ANY", path: "/api/httpbin/anything", descKey: "httpbin.endpoint.anything" },
 ]
 
 function getMethodColor(method: string) {
@@ -55,6 +61,7 @@ async function doRequest(
 }
 
 export default function HttpbinPage() {
+  const { t } = useI18n()
   const [basePath, setBasePath] = useState("/api/httpbin/get")
   const [customPath, setCustomPath] = useState("")
   const [method, setMethod] = useState("GET")
@@ -83,7 +90,7 @@ export default function HttpbinPage() {
       const r = await doRequest(p, pm, b)
       if (loadingPath.current === p) setResult(r)
     } catch (err: any) {
-      if (loadingPath.current === p) setResult({ status: 0, data: err.message || "Request failed", headers: {} })
+      if (loadingPath.current === p) setResult({ status: 0, data: err.message || t("httpbin.requestFailed"), headers: {} })
     } finally {
       if (loadingPath.current === p) setLoading(false)
     }
@@ -96,14 +103,16 @@ export default function HttpbinPage() {
         <div className="shrink-0 xl:w-[430px]">
           <div className="xl:max-h-[calc(100vh-40px)] xl:overflow-auto space-y-4">
             <div>
-              <h2 className="text-2xl font-bold mb-1">HTTP Request Tester</h2>
+              <h2 className="text-2xl font-bold mb-1">{t("httpbin.title")}</h2>
               <p className="text-gray-500 text-sm">
-                A simplified httpbin. All endpoints under <code className="bg-gray-200 px-1 rounded">/api/httpbin</code>.
+                {t("httpbin.descriptionPrefix")}
+                <code className="bg-gray-200 px-1 rounded">/api/httpbin</code>
+                {t("httpbin.descriptionSuffix")}
               </p>
             </div>
 
             <div>
-              <h3 className="font-bold mb-1.5 text-sm">Endpoints</h3>
+              <h3 className="font-bold mb-1.5 text-sm">{t("httpbin.endpoints")}</h3>
               <div className="grid grid-cols-1 gap-1">
                 {ENDPOINTS.map((ep) => {
                   const isActive = basePath === ep.path && !customPath
@@ -122,7 +131,9 @@ export default function HttpbinPage() {
                       <span className={`text-xs font-bold px-1.5 py-0.5 rounded mr-1.5 ${getMethodColor(ep.method)}`}>
                         {ep.method}
                       </span>
-                      <span className="font-mono text-xs flex-1">{ep.path}</span>
+                      <span className="font-mono text-xs flex-1" title={t(ep.descKey)}>
+                        {ep.path}
+                      </span>
                       <span
                         className={`text-xs font-bold px-1.5 py-0.5 rounded cursor-pointer border ml-1 ${
                           loading && isActive
@@ -134,7 +145,7 @@ export default function HttpbinPage() {
                           sendRequest(ep.path, ep.method === "ANY" ? "GET" : ep.method)
                         }}
                       >
-                        {loading && isActive ? "..." : "Run"}
+                        {loading && isActive ? "..." : t("httpbin.run")}
                       </span>
                     </div>
                   )
@@ -162,7 +173,7 @@ export default function HttpbinPage() {
                   placeholder="/api/httpbin/..."
                 />
                 <Button onClick={() => sendRequest()} disabled={loading}>
-                  {loading ? "..." : "Send"}
+                  {loading ? "..." : t("httpbin.send")}
                 </Button>
               </div>
               {(method !== "GET" && method !== "HEAD") && (
@@ -184,7 +195,7 @@ export default function HttpbinPage() {
               {/* Status */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-bold">Response</h3>
+                  <h3 className="font-bold">{t("httpbin.response")}</h3>
                   <span className={`text-xs font-bold px-2 py-0.5 rounded ${
                     result.status >= 200 && result.status < 300
                       ? "bg-green-100 text-green-700"
@@ -192,7 +203,7 @@ export default function HttpbinPage() {
                         ? "bg-yellow-100 text-yellow-700"
                         : "bg-red-100 text-red-700"
                   }`}>
-                    {result.status || "Error"}
+                    {result.status || t("common.error")}
                   </span>
                 </div>
               </div>
@@ -201,7 +212,7 @@ export default function HttpbinPage() {
               {Object.keys(result.headers).length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <h4 className="text-sm font-bold text-gray-500">Headers</h4>
+                    <h4 className="text-sm font-bold text-gray-500">{t("common.headers")}</h4>
                     <CopyButton getValue={() => JSON.stringify(result.headers, null, 2)} />
                   </div>
                   <div className="border rounded bg-gray-50 text-xs font-mono">
@@ -218,7 +229,7 @@ export default function HttpbinPage() {
               {/* Body */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <h4 className="text-sm font-bold text-gray-500">Body</h4>
+                  <h4 className="text-sm font-bold text-gray-500">{t("common.body")}</h4>
                   <CopyButton getValue={() => result.data} />
                 </div>
                 <CodeBlock code={result.data} />
@@ -226,7 +237,7 @@ export default function HttpbinPage() {
             </div>
           ) : (
             <div className="flex items-center justify-center h-full text-gray-300 text-sm pt-20">
-              Click Run or Send to see the response
+              {t("httpbin.emptyHint")}
             </div>
           )}
         </div>

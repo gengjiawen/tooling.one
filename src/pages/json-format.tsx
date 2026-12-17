@@ -5,8 +5,10 @@ import { Layout } from "../components/Layout"
 import clsx from "clsx"
 import { CopyButton } from "../components/Button"
 import { Column, TwoColumns } from "../components/TwoColumns"
+import { useI18n } from "../i18n"
 
 export default function JsonFormatPage() {
+  const { t } = useI18n()
   const [input, setInput] = React.useState("")
   const [output, setOutput] = React.useState("")
   const [error, setError] = React.useState("")
@@ -28,7 +30,7 @@ export default function JsonFormatPage() {
     <Layout>
       <TwoColumns>
         <Column
-          title="Input"
+          title={t("common.input")}
           renderRight={() => <CopyButton getValue={() => input} />}
         >
           <textarea
@@ -39,7 +41,7 @@ export default function JsonFormatPage() {
           ></textarea>
         </Column>
         <Column
-          title="Output"
+          title={t("common.output")}
           renderRight={() => <CopyButton getValue={() => output} />}
         >
           <textarea

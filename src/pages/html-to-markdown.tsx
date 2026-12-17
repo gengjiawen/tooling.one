@@ -6,6 +6,7 @@ import clsx from "clsx"
 import { Button, CopyButton } from "../components/Button"
 import { ErrorMessage } from "../components/ErrorMessage"
 import { Column, TwoColumns } from "../components/TwoColumns"
+import { useI18n } from "../i18n"
 
 const sample = `<p><strong>Advertisement 😃</strong></p>
 <ul>
@@ -233,6 +234,7 @@ with lazy continuation.</p>
 </section>`
 
 export default function HtmlToMarkdownPage() {
+  const { t } = useI18n()
   const [input, setInput] = React.useState("")
   const [output, setOutput] = React.useState("")
   const [error, setError] = React.useState("")
@@ -259,7 +261,7 @@ export default function HtmlToMarkdownPage() {
           title="HTML"
           renderRight={() => (
             <>
-              <Button onClick={() => setInput(sample)}>Sample</Button>
+              <Button onClick={() => setInput(sample)}>{t("common.sample")}</Button>
               <CopyButton getValue={() => input} />
             </>
           )}

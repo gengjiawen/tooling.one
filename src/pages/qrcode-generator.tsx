@@ -5,8 +5,10 @@ import { Layout } from "../components/Layout"
 import { ErrorMessage } from "../components/ErrorMessage"
 import { Button, CopyButton } from "../components/Button"
 import { Column, TwoColumns } from "../components/TwoColumns"
+import { useI18n } from "../i18n"
 
 export default function QrcodePage() {
+  const { t } = useI18n()
   const [input, setInput] = React.useState("")
   const [error, setError] = React.useState("")
   const [qrcode, setQrcode] = React.useState<string | null>(null)
@@ -28,7 +30,7 @@ export default function QrcodePage() {
     <Layout>
       <TwoColumns>
         <Column
-          title="Input"
+          title={t("common.input")}
           renderRight={() => <CopyButton getValue={() => input} />}
         >
           <ErrorMessage className="mb-2" message={error} />
@@ -40,7 +42,7 @@ export default function QrcodePage() {
             onChange={handleInputChange}
           ></textarea>
         </Column>
-        <Column title="QR Code">
+        <Column title={t("common.qrCode")}>
           {qrcode && <img className="max-w-full" src={qrcode} />}
         </Column>
       </TwoColumns>

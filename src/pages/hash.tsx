@@ -7,6 +7,7 @@ import { Layout } from "../components/Layout"
 import { Textarea } from "../components/Textarea"
 import { Column, TwoColumns } from "../components/TwoColumns"
 import { CopyButton } from "../components/Button"
+import { useI18n } from "../i18n"
 
 type HASH_TYPE = "MD5" | "SHA256" | "SHA512" | "SHA1"
 
@@ -26,6 +27,7 @@ const hashString = (name: HASH_TYPE, str: string) => {
 }
 
 export default function HashPage() {
+  const { t } = useI18n()
   const [input, setInput] = useState("")
 
   const [hashed, setHashed] = useState<{ name: HASH_TYPE; value: string }[]>([
@@ -63,7 +65,7 @@ export default function HashPage() {
   return (
     <Layout>
       <TwoColumns>
-        <Column title="Input">
+        <Column title={t("hash.input")}>
           <Textarea
             id="input"
             value={input}
@@ -71,7 +73,7 @@ export default function HashPage() {
             onChange={(value) => setInput(value)}
           />
         </Column>
-        <Column title="Result">
+        <Column title={t("hash.result")}>
           {input && (
             <div className="space-y-5">
               {hashed.map((hash) => {

@@ -2,6 +2,7 @@ import type { editor as MonacoEditor } from "monaco-editor"
 import { useEffect, useRef, useState } from "react"
 import { Layout } from "../components/Layout"
 import { MONACO_LANGUAGES, MONACO_PATH } from "../generated/monaco-editor"
+import { useI18n } from "../i18n"
 
 const loadMonaco = async (): Promise<typeof import("monaco-editor")> => {
   // @ts-expect-error
@@ -63,6 +64,7 @@ const hasFiles = (event: DragEvent) =>
   Array.from(event.dataTransfer?.types ?? []).includes("Files")
 
 export default function TextDiffPage() {
+  const { t } = useI18n()
   const editorContainer = useRef<HTMLDivElement | null>(null)
   const [language, setLanguage] = useState("text")
   const [inlineView, setInlineView] = useState(false)
@@ -231,19 +233,22 @@ export default function TextDiffPage() {
               checked={inlineView}
               onChange={(e) => setInlineView(e.target.checked)}
             />
-            <span>Inline View</span>
+            <span>{t("diff.inlineView")}</span>
           </label>
-          <span className="text-sm text-gray-500">
-            Drop a file on either panel to load it. JSON files are formatted
-            automatically.
-          </span>
+          <span className="text-sm text-gray-500">{t("diff.hint")}</span>
         </header>
         <div className="relative h-full">
           <div ref={editorContainer} className="h-full"></div>
           {dragSide && (
             <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-blue-500/10">
               <div className="rounded-lg border-2 border-dashed border-blue-500 bg-white px-6 py-4 text-blue-600 shadow">
-                Drop file to replace the {dragSide} panel
+                {t("diff.dropOverlay", {
+                  side: t(
+                    dragSide === "original"
+                      ? "diff.original"
+                      : "diff.modified"
+                  ),
+                })}
               </div>
             </div>
           )}

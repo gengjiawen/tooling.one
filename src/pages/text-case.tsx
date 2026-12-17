@@ -11,40 +11,47 @@ import { Layout } from "../components/Layout"
 import { Textarea } from "../components/Textarea"
 import { Column, TwoColumns } from "../components/TwoColumns"
 import { CopyButton } from "../components/Button"
+import type { TranslationKey } from "../i18n"
+import { useI18n } from "../i18n"
 
 export default function TextCasePage() {
+  const { t } = useI18n()
   const [input, setInput] = useState("")
 
   const [result, setResult] = useState<
-    { name: string; value: string; convert: (value: string) => string }[]
+    {
+      nameKey: TranslationKey
+      value: string
+      convert: (value: string) => string
+    }[]
   >([
     {
-      name: "Camel Case",
+      nameKey: "textCase.camelCase",
       value: "",
       convert: (value) => camelCase(value),
     },
     {
-      name: "Pascal Case",
+      nameKey: "textCase.pascalCase",
       value: "",
       convert: (value) => pascalCase(value),
     },
     {
-      name: "Snake Case",
+      nameKey: "textCase.snakeCase",
       value: "",
       convert: (value) => snakeCase(value),
     },
     {
-      name: "Title Case",
+      nameKey: "textCase.titleCase",
       value: "",
       convert: (value) => titleCase(value),
     },
     {
-      name: "Path Case",
+      nameKey: "textCase.pathCase",
       value: "",
       convert: (value) => pathCase(value),
     },
     {
-      name: "Constant Case",
+      nameKey: "textCase.constantCase",
       value: "",
       convert: (value) => constantCase(value),
     },
@@ -64,17 +71,17 @@ export default function TextCasePage() {
   return (
     <Layout>
       <TwoColumns>
-        <Column title="Input">
+        <Column title={t("common.input")}>
           <Textarea value={input} fullWidth onChange={setInput} />
         </Column>
-        <Column title="Result">
+        <Column title={t("common.result")}>
           {input && (
             <div className="space-y-5">
               {result.map((item) => {
                 return (
-                  <div key={item.name}>
+                  <div key={item.nameKey}>
                     <div className="mb-1 flex items-center justify-between">
-                      <span>{item.name}</span>
+                      <span>{t(item.nameKey)}</span>
                       <CopyButton getValue={() => item.value} />
                     </div>
                     <pre className="code">{item.value}</pre>
